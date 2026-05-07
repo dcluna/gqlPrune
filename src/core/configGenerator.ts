@@ -24,6 +24,18 @@ export async function generateConfig() {
       filter: (input: string) =>
         input.split(',').map((folder) => folder.trim()),
     },
+    {
+      type: 'input',
+      name: 'usagePatterns',
+      message:
+        'Usage patterns to check (comma separated).\n' +
+        '  Presets: reactApolloHooks, camelCase, rawOperationName, documentVariable\n' +
+        '  Custom: use ${...} templates like "use${Name}Document"\n' +
+        '  Default:',
+      default: 'reactApolloHooks',
+      filter: (input: string) =>
+        input.split(',').map((p) => p.trim()),
+    },
   ];
 
   const answers = await inquirer.prompt(questions);
