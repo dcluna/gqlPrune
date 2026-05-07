@@ -9,7 +9,7 @@ import {
   findFilesWithExtension,
   isOperationUsed,
 } from '../utils/fileUtils.js';
-import { capitalizeFirstLetter } from '../utils/stringHelpers.js';
+import { resolvePatterns, expandTemplate } from '../utils/patternResolver.js';
 import { extractOperations } from '../utils/operations.js';
 export function mainFunction() {
   let config: GqlPruneConfig;
@@ -72,13 +72,14 @@ export function mainFunction() {
   console.log(
     `Found ${kleur.yellow(tsFiles.length.toString())} TypeScript files.`,
   );
+  const templates = resolvePatterns(config.usagePatterns);
   const unusedOperations: OperationInfo[] = [];
 
   allOperations.forEach((op) => {
-    const usagePattern = `use${capitalizeFirstLetter(
-      op.name,
-    )}${capitalizeFirstLetter(op.type)}`;
-    const isUsed = tsFiles.some((file) => isOperationUsed(usagePattern, file));
+    const searchStrings = templates.map((tpl) => expandTemplate(tpl, op));
+    const isUsed = tsFiles.some((file) =>
+      searchStrings.some((s) => isOperationUsed(s, file)),
+    );
 
     if (!isUsed) {
       unusedOperations.push(op);
