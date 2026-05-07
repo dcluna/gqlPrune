@@ -40,7 +40,6 @@ export function findFilesWithExtension(
 
       if (stat.isDirectory()) {
         const relativePath = path.relative(baseDir, absItemPath);
-        console.log(`Checking directory: ${relativePath}`);
         if (!excludedFolders.includes(`./${relativePath}`)) {
           files = files.concat(
             findFilesWithExtension(itemPath, extensions, excludedFolders),
